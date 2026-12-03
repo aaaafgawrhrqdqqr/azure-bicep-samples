@@ -1,0 +1,11 @@
+// 記事で使った KQL（ポータルの「ログ」や q.sh で実行する）
+
+// 取り込んだ行を時刻の順に見る（変換の前後を比べる）
+User_CL
+| project TimeGenerated, UserName, Email, Phone, Message
+| order by TimeGenerated asc
+
+// DCR の transformKql に設定した変換（Email の @ より前を *** にし、Phone の列を落とす）
+source
+| extend Email = replace(@'^[^@]+', '***', Email)
+| project-away Phone
