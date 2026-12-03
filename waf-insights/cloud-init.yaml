@@ -1,0 +1,6 @@
+#cloud-config
+runcmd:
+  - mkdir -p /srv/web/login
+  - echo web > /srv/web/index.html
+  - echo login > /srv/web/login/index.html
+  - systemd-run --unit=web python3 -m http.server 80 --directory /srv/web

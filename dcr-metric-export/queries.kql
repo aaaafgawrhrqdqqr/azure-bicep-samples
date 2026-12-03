@@ -1,0 +1,6 @@
+// ③ AzureMetricsV2 を API と応答の種類ごとに集計する
+// datetime(...) は記事の検証で DCR 側に入り始めた時刻（UTC）。自分の環境の時刻に置き換える
+AzureMetricsV2
+| where MetricName == 'Transactions' and TimeGenerated >= datetime(2026-12-02T12:43:00Z)
+| extend Account=tostring(split(_ResourceId, '/')[8]), Api=tostring(Dimension.ApiName), Resp=tostring(Dimension.ResponseType)
+| summarize Total=sum(Total) by Account, Api, Resp

@@ -1,0 +1,1 @@
+az network application-gateway create -g rg-wafi-demo -n agw-priv --sku WAF_v2 --min-capacity 0 --max-capacity 2 --vnet-name vnet-wafi --subnet snet-agw-priv --private-ip-address 10.40.4.10 --frontend-port 80 --http-settings-port 80 --http-settings-protocol Http --servers 10.40.1.4 --priority 100 --waf-policy wafpol-priv --zones 1 2 3 --no-wait

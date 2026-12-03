@@ -1,0 +1,1 @@
+az vm run-command invoke -g rg-wafi-demo -n vm-jump --command-id RunPowerShellScript --scripts "Resolve-DnsName api.loganalytics.io | Where-Object Type -eq A | Select-Object Name,IPAddress | Format-Table -HideTableHeaders" --query "value[0].message" -o tsv

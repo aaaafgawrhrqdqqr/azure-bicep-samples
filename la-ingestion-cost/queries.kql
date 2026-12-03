@@ -1,0 +1,9 @@
+// ② DCR の AppSlim_CL 向けデータ フローの変換（dcr.sh の transformKql）。Debug の行と Payload 列を取り込む前に落とす
+source | where Level != 'Debug' | project-away Payload
+
+// ③ 3 つのテーブルの行数と課金対象サイズ（_BilledSize）を比べる（ポータルの「ログ」で実行）
+union withsource=TableName AppRaw_CL, AppSlim_CL, AppBasic_CL
+| summarize Rows=count(), BilledKB=round(sum(_BilledSize)/1024.0, 1) by TableName
+
+// ③ Basic の AppBasic_CL を API で読む。/query ではエラーになるので /search を使う（qs.sh の引数に渡す）
+AppBasic_CL | summarize n=count(), KB=round(sum(_BilledSize)/1024.0,1)

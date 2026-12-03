@@ -1,0 +1,9 @@
+// ② API（az rest）から実行した 3 つのクエリ
+// 1 回目：成功するクエリ
+Operation | take 5 | project TimeGenerated, Detail
+
+// 2 回目：構文エラーのクエリ（API は 400、SyntaxError を返す）
+Operation | wher x
+
+// 3 回目：h を付けた文字列リテラル（LAQueryLogs の QueryText では *** に置き換わる）
+Operation | where Detail has h'secret-token-123' | count

@@ -1,0 +1,6 @@
+// ② ポータルの推奨アラート ルール（Data ingestion has reached the daily cap configured in the workspace）が 5 分ごとに見るクエリ
+// 記事の検証では、OverQuota の記録の Operation 列が GUID だったため 0 件になり、発火しなかった
+_LogOperation | where Category == "Ingestion" | where Operation has "Data collection"
+
+// ④ 公式の日次上限のページのクエリ（Detail に OverQuota を含む）。このクエリで作ったルールは発火した
+_LogOperation | where Category =~ "Ingestion" | where Detail contains "OverQuota"

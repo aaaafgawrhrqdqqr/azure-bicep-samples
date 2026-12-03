@@ -1,0 +1,10 @@
+// ② 集計ルール sr-level-count のクエリ（ポータルの「ルールのロジック」で入れる）。時間の条件は書かない（ビンの範囲で実行される）
+AppBasic_CL | summarize Count=count() by Level
+
+// ③ 元の AppBasic_CL を最初のビンと同じ時間帯で数える（commands.sh で /search に渡すクエリ）。日時は自分のビンに置き換える
+AppBasic_CL | where TimeGenerated >= datetime(2026-12-02T14:00:00Z) and TimeGenerated < datetime(2026-12-02T14:20:00Z) | summarize Count=count() by Level
+
+// 実行の記録を見る（create.sh の診断設定で SummaryLogs を有効にすると LASummaryLogs に入る）
+LASummaryLogs
+| project TimeGenerated, RuleName, Status, BinStartTime, BinSize, QueryDurationMs, ResultsRecordCount
+| order by TimeGenerated asc

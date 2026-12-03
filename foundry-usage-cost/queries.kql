@@ -1,0 +1,13 @@
+// ④ ワークブック：デプロイ別のトークンと概算コスト
+// {InputPrice} と {OutputPrice} はワークブックのパラメーター（円/100 万トークン）。
+// Log Analytics で直接実行するときは数値に置き換える（記事では 71.5927 と 572.742）
+FoundryUsage_CL
+| where MetricName in ('ProcessedPromptTokens','GeneratedTokens')
+| summarize Input=sumif(Total, MetricName=='ProcessedPromptTokens'), Output=sumif(Total, MetricName=='GeneratedTokens') by Deployment
+| extend EstimatedCostJPY=round(Input/1000000.0*{InputPrice} + Output/1000000.0*{OutputPrice}, 2)
+
+// ④ ワークブック：デプロイ別の 429（スロットリング）の割合
+FoundryUsage_CL
+| where MetricName == 'AzureOpenAIRequests'
+| summarize Requests=sum(Total), Throttled=sumif(Total, StatusCode=='429') by Deployment
+| extend ThrottledPercent=round(100.0*Throttled/Requests, 1)
