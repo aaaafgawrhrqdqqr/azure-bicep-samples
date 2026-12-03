@@ -1,5 +1,4 @@
-# Git Bash（Windows）では、/subscriptions/... の引数がパスに変換されないように MSYS_NO_PATHCONV=1 を付ける
-export MSYS_NO_PATHCONV=1
+export MSYS_NO_PATHCONV=1  # Git Bash（Windows）で /subscriptions/... がパスに変換されないようにする
 # ワークスペースと Analytics のカスタム テーブル User_CL、変換なし（source）の DCR を作る
 az group create -n rg-tf-demo -l japaneast -o none
 az monitor log-analytics workspace create -g rg-tf-demo -n law-tf -l japaneast --query provisioningState -o tsv

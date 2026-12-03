@@ -1,0 +1,7 @@
+// 記事で使った KQL（読ませるユーザーでポータルの「ログ」から実行する）
+
+// 2 つのテーブルの件数を比べる
+union Secret_CL, Normal_CL | summarize count() by Type
+
+// 保護したテーブルを直接読む（読めないときはエラーにならず結果なし）
+Secret_CL | take 10

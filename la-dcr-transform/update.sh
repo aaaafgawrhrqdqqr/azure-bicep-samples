@@ -1,5 +1,4 @@
-# Git Bash（Windows）では、/subscriptions/... の引数がパスに変換されないように MSYS_NO_PATHCONV=1 を付ける
-export MSYS_NO_PATHCONV=1
+export MSYS_NO_PATHCONV=1  # Git Bash（Windows）で /subscriptions/... がパスに変換されないようにする
 # DCR の変換を、Phone を落として Email の @ より前を *** にするものに変える
 SUB=$(az account show --query id -o tsv)
 DCR="https://management.azure.com/subscriptions/$SUB/resourceGroups/rg-tf-demo/providers/Microsoft.Insights/dataCollectionRules/dcr-tf?api-version=2023-03-11"

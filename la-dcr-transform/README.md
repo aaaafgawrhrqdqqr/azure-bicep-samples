@@ -2,7 +2,7 @@
 
 ブログ「たいやきまんの技術備忘録」の記事「DCR の変換で機密の列を取り込む前に消す」で使ったスクリプトと KQL です。
 
-- 記事：https://taiyakiman1125.com/ （公開後にリンクを入れます）
+- 記事：https://taiyakiman1125.com/archives/7001
 
 ## 前提
 

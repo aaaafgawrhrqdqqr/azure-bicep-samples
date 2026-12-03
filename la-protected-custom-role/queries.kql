@@ -1,0 +1,4 @@
+// 記事で使った KQL（読ませるユーザーでポータルの「ログ」から実行する）
+
+// 2 つのテーブルの件数を比べる（カスタム ロールだけなら Secret_CL だけ返る）
+union Secret_CL, Normal_CL | summarize count() by Type

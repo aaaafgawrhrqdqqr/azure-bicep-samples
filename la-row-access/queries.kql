@@ -1,0 +1,10 @@
+// 記事で使った KQL
+
+// 管理者と読ませるユーザーで件数を比べる（読ませるユーザーは A だけ）
+AppLog_CL | summarize count() by Team
+
+// 条件の外の行を指定する（エラーにならず結果なしになる）
+AppLog_CL | where Team == 'B'
+
+// 監査ログ（Audit の診断設定が要る）。ConditionalDataAccess 列で条件が効いたかがわかる
+LAQueryLogs | count
