@@ -2,7 +2,7 @@
 
 ブログ「たいやきまんの技術備忘録」の記事「Front Door と App Service の耐量子鍵交換を比べる」で使ったスクリプトです。
 
-- 記事：https://taiyakiman1125.com/ （公開後にリンクを入れます）
+- 記事：https://taiyakiman1125.com/archives/7070
 
 ## 前提
 
