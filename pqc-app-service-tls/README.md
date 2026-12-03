@@ -2,7 +2,7 @@
 
 ブログ「たいやきまんの技術備忘録」の記事「NSA が急かす耐量子暗号、Microsoft と Azure はどうする？」で使ったスクリプトです。
 
-- 記事：https://taiyakiman1125.com/ （公開後にリンクを入れます）
+- 記事：https://taiyakiman1125.com/archives/7032
 
 ## 前提
 
