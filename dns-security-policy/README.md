@@ -1,5 +1,7 @@
 # dns-security-policy
 
+- 記事：https://taiyakiman1125.com/archives/7242
+
 ブログ「たいやきまんの技術備忘録」の記事「DNS セキュリティ ポリシーで VNet の名前解決をブロック・ログする」で使ったスクリプトです。
 
 ## 前提
