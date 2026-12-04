@@ -1,0 +1,45 @@
+{
+  "schemaId": "azureMonitorCommonAlertSchema",
+  "data": {
+    "essentials": {
+      "alertId": "/subscriptions/SUBSCRIPTION_ID/providers/Microsoft.AlertsManagement/alerts/ALERT_ID",
+      "alertRule": "alert-tn-5xx",
+      "severity": "Sev2",
+      "signalType": "Metric",
+      "monitorCondition": "Resolved",
+      "monitoringService": "Platform",
+      "alertTargetIDs": [
+        "/subscriptions/SUBSCRIPTION_ID/resourcegroups/rg-tn-demo/providers/microsoft.web/sites/app-tn-sample"
+      ],
+      "configurationItems": [
+        "app-tn-sample"
+      ],
+      "originAlertId": "sample",
+      "firedDateTime": "2026-12-04T05:00:00.0000000Z",
+      "description": "Http5xx > 5 in 5 min",
+      "essentialsVersion": "1.0",
+      "alertContextVersion": "1.0",
+      "resolvedDateTime": "2026-12-04T05:07:00.0000000Z"
+    },
+    "alertContext": {
+      "properties": null,
+      "conditionType": "SingleResourceMultipleMetricCriteria",
+      "condition": {
+        "windowSize": "PT5M",
+        "allOf": [
+          {
+            "metricName": "Http5xx",
+            "metricNamespace": "Microsoft.Web/sites",
+            "operator": "GreaterThan",
+            "threshold": "5",
+            "timeAggregation": "Total",
+            "dimensions": [],
+            "metricValue": 0
+          }
+        ],
+        "windowStartTime": "2026-12-04T04:55:00.000Z",
+        "windowEndTime": "2026-12-04T05:00:00.000Z"
+      }
+    }
+  }
+}
