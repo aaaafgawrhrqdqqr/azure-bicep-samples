@@ -1,5 +1,7 @@
 # exposure-management
 
+- 記事：https://taiyakiman1125.com/archives/7197
+
 Microsoft Security Exposure Management（セキュリティ露出管理）に、どんなデータが入っているかを読み取りだけで確かめるスクリプトと KQL です。
 設定は何も変えません。
 
