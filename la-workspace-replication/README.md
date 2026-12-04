@@ -1,6 +1,8 @@
 # la-workspace-replication
 
-ブログ「たいやきまんの技術備忘録」の記事「Log Analytics のワークスペース レプリケーション」で使ったスクリプトです。
+- 記事：https://taiyakiman1125.com/archives/7142
+
+ブログ「たいやきまんの技術備忘録」の記事「Log Analytics のワークスペース レプリケーションを試す」で使ったスクリプトです。
 
 ## 前提
 
