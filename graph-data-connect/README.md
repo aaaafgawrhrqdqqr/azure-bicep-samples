@@ -1,5 +1,7 @@
 # graph-data-connect
 
+- 記事：https://taiyakiman1125.com/archives/7211
+
 Microsoft Graph Data Connect で、Microsoft 365 のメール（`BasicDataSet_v0.Message_v1` のメタデータの列だけ）を Azure Data Factory のコピー アクティビティで Blob Storage に取り出すスクリプトです。
 アプリの資格情報はクライアント シークレットを作らず、Key Vault の中で作った証明書を使います（Data Factory はマネージド ID で Key Vault から読む）。
 
