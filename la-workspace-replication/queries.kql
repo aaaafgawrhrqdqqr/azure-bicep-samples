@@ -1,0 +1,10 @@
+// 1. 送った印ごとの件数と取り込み時刻（q.sh で primary／secondary を付けて比べる）
+Demo_CL
+| summarize n = count(), ingested = max(ingestion_time()) by Message
+| order by Message asc
+
+// 2. クエリがどちらのリージョンで実行されたか（audit.sh で監査ログを有効にしてから。列名は WorkspaceRegion と IsWorkspaceInFailover）
+LAQueryLogs
+| where QueryText has "Demo_CL"
+| project TimeGenerated, WorkspaceRegion, IsWorkspaceInFailover, QueryText
+| order by TimeGenerated desc
