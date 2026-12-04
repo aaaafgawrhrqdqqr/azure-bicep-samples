@@ -1,5 +1,7 @@
 # mdca-app-control
 
+- 記事：https://taiyakiman1125.com/archives/7228
+
 Microsoft Defender for Cloud Apps の「アプリの条件付きアクセス制御」で、ブラウザーでの OneDrive（SharePoint Online）のセッションを Defender for Cloud Apps に回し、秘密度ラベル「社外秘」が付いたファイルだけダウンロードを止めるための手順とスクリプトです。
 
 ## 前提
