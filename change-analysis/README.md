@@ -1,5 +1,7 @@
 # change-analysis
 
+- 記事：https://taiyakiman1125.com/archives/7170
+
 Azure Resource Graph の変更履歴（`resourcechanges`、ポータルの「変更分析」）で、ストレージ アカウントの設定変更が「何が・いつ・誰が」記録されるか、出るまでの時間を確かめるスクリプトです。
 
 ## 前提
