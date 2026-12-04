@@ -1,0 +1,18 @@
+// ログ検索アラートとメトリック アラートの比較で使った KQL（Log Analytics ワークスペース law-ac の「ログ」で実行）
+
+// ① ログ検索アラートの条件（ルール alert-ac-log5 / alert-ac-log1 のクエリ）
+//    ルール側で「件数（Count）> 10」「期間 5 分」を指定する
+AppServiceHTTPLogs
+| where ScStatus >= 500
+
+// ② 取り込みの遅れ：要求の時刻（TimeGenerated）からワークスペースに入るまでの秒数
+AppServiceHTTPLogs
+| where TimeGenerated > ago(1h) and ScStatus >= 500
+| extend lagSec = datetime_diff("second", ingestion_time(), TimeGenerated)
+| summarize rows = count(), minLagSec = min(lagSec), avgLagSec = avg(lagSec), maxLagSec = max(lagSec) by bin(TimeGenerated, 1m)
+
+// ③ 1 分ごとの 5xx の件数（メトリック Http5xx と見比べる）
+AppServiceHTTPLogs
+| where TimeGenerated > ago(1h)
+| summarize count5xx = countif(ScStatus >= 500), total = count() by bin(TimeGenerated, 1m)
+| order by TimeGenerated asc
