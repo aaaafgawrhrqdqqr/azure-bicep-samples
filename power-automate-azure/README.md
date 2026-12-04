@@ -1,5 +1,5 @@
 # power-automate-azure
-n- 記事：https://taiyakiman1125.com/archives/7218
+- 記事：https://taiyakiman1125.com/archives/7218
 
 Microsoft 365 のライセンス（E3／E5 など）に含まれる Power Automate は **標準コネクタだけ** 使えます。
 HTTP や Azure Blob Storage などは **プレミアム** なので、Microsoft 365 のライセンスだけでは Power Automate から Azure を直接呼べません。
