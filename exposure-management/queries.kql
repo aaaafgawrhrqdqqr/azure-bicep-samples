@@ -1,0 +1,31 @@
+// Microsoft Security Exposure Management の露出グラフ（ExposureGraphNodes / ExposureGraphEdges）のクエリ
+// Defender ポータルの「ハンティング」⇒「高度なハンティング」に貼るか、hunt.sh（Graph の runHuntingQuery）で実行する
+// 露出グラフは最新のスナップショットだけを持つ（Timestamp の列はない）。データは最大 72 時間遅れ、14 日で消える
+
+// ① ノードの種類ごとの件数（何がグラフに入っているか）
+ExposureGraphNodes
+| summarize Nodes = count() by NodeLabel
+| order by Nodes desc
+
+// ② エッジ（つながり）の種類ごとの件数
+ExposureGraphEdges
+| summarize Edges = count() by EdgeLabel, SourceNodeLabel, TargetNodeLabel
+| order by Edges desc
+
+// ③ 重要な資産（重要度 0〜3 が付いたノード。0 が最も高い）
+ExposureGraphNodes
+| extend Criticality = toint(NodeProperties.rawData.criticalityLevel.criticalityLevel)
+| where isnotnull(Criticality) and Criticality < 4
+| summarize Assets = count() by NodeLabel, Criticality
+| order by Criticality asc
+
+// ④ Azure・AWS・GCP のクラウド リソース（Defender for Cloud から入るノード）
+ExposureGraphNodes
+| where NodeLabel startswith "microsoft." or NodeLabel startswith "aws." or NodeLabel startswith "gcp."
+| summarize Nodes = count() by NodeLabel
+| order by Nodes desc
+
+// ⑤ インターネットに公開されているノード
+ExposureGraphNodes
+| where isnotnull(NodeProperties.rawData.exposedToInternet) or isnotnull(NodeProperties.rawData.IsInternetFacing)
+| project NodeLabel, NodeName, Categories
