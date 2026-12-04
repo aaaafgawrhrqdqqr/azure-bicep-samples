@@ -1,5 +1,7 @@
 # powerbi-azure-report
 
+- 記事：https://taiyakiman1125.com/archives/7235
+
 Microsoft 365 E5 などに含まれる Power BI Pro で、Azure のコスト（Cost Management のエクスポート）と監視のデータ（Log Analytics のクエリ結果）をレポートにするための準備スクリプトです。Power BI 側は Power BI サービス（Web）だけで操作します（Power BI Desktop は使いません）。
 
 ## 前提
