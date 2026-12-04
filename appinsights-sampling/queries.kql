@@ -1,0 +1,30 @@
+// ① ロール名（実行）ごとに、行数・itemCount で推定した件数・課金サイズを比べる
+//    Log Analytics ワークスペースの「ログ」で実行する
+AppRequests
+| where TimeGenerated > ago(1d)
+| summarize Rows = count(), Estimated = sum(ItemCount),
+    Failed = countif(Success == false), FailedEst = sumif(ItemCount, Success == false),
+    KB = round(sum(_BilledSize) / 1024.0, 1) by AppRoleName
+| order by AppRoleName asc
+
+// ② 残した割合（ワークスペースのテーブル名で書いたもの）
+AppRequests
+| where TimeGenerated > ago(1d)
+| summarize RetainedPercentage = 100 / avg(ItemCount) by AppRoleName
+
+// ③ 残した割合（公式の例。Application Insights の「ログ」で実行する）
+union requests,dependencies,pageViews,browserTimings,exceptions,traces
+| where timestamp > ago(1d)
+| summarize RetainedPercentage = 100/avg(itemCount) by bin(timestamp, 1h), itemType
+
+// ④ 課金対象の取り込み量（テーブルごと、MB）
+Usage
+| where TimeGenerated > ago(1d) and IsBillable
+| summarize MB = round(sum(Quantity), 3) by DataType
+| order by MB desc
+
+// ⑤ 取り込みの遅れ（2 秒ごと）
+AppRequests
+| where TimeGenerated > ago(1h)
+| summarize Rows = count(), Lag = avg(ingestion_time() - TimeGenerated) by bin(TimeGenerated, 2s)
+| order by TimeGenerated asc
