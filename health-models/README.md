@@ -1,5 +1,7 @@
 # Azure Monitor の正常性モデルで、App Service の 404 から状態を変える
 
+- 記事：https://taiyakiman1125.com/archives/7180
+
 無料の App Service（Linux、F1）に Azure Monitor の正常性モデルを付け、存在しないパスへの要求（404）の数を変えて、
 エンティティの状態が「正常 → 低下 → 異常 → 正常」と変わるまでの時間を測るスクリプトです。
 
