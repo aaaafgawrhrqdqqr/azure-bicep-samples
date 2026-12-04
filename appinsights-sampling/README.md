@@ -1,5 +1,7 @@
 # Application Insights のサンプリングと取り込み量
 
+- 記事：https://taiyakiman1125.com/archives/7097
+
 手元の PC から OpenTelemetry（Microsoft OpenTelemetry Distro for Python）で同じ 1,000 件の要求を送り、
 サンプリングの種類ごとに、取り込まれた行数・itemCount で推定した件数・課金サイズを比べるスクリプトです。
 
