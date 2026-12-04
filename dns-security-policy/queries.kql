@@ -1,0 +1,16 @@
+// 名前とアクションごとの件数（ブロックは Deny、どのルールにも当たらないものは BilledNoMatch と出る）
+DNSQueryLogs
+| summarize n = count(), firstSeen = min(TimeGenerated)
+    by QueryName, QueryType, ResolverPolicyRuleAction, ResolutionPath,
+       DomainList = tostring(split(ResolverPolicyDomainListId, "/")[-1])
+| order by firstSeen asc
+
+// ブロックとアラートだけ（ブロックされた端末を探す）
+DNSQueryLogs
+| where ResolverPolicyRuleAction in ("Deny", "Alert")
+| project TimeGenerated, SourceIpAddress, QueryName, QueryType, ResolverPolicyRuleAction, Answer
+
+// ログが届くまでの遅れ（秒）
+DNSQueryLogs
+| extend delay = datetime_diff("second", ingestion_time(), TimeGenerated)
+| summarize n = count(), min_s = min(delay), avg_s = avg(delay), max_s = max(delay)
