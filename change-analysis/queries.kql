@@ -1,0 +1,53 @@
+// Azure Resource Graph の変更履歴（resourcechanges）のクエリ
+// Resource Graph エクスプローラーに貼るか、query.sh で実行する。rg-ch-demo は自分のリソース グループ名に変える
+// 変更は 14 日間だけ照会できる
+
+// ① 変更されたプロパティを 1 行ずつ（何が・いつ・誰が・どのクライアントで）
+resourcechanges
+| where resourceGroup =~ 'rg-ch-demo'
+| extend changeTime = todatetime(properties.changeAttributes.timestamp),
+         changeType = tostring(properties.changeType),
+         changedBy = tostring(properties.changeAttributes.changedBy),
+         clientType = tostring(properties.changeAttributes.clientType),
+         c = properties.changes
+| mv-expand p = bag_keys(c) to typeof(string)
+| extend before = tostring(c[p].previousValue), after = tostring(c[p].newValue)
+| project changeTime, changeType, clientType, property = p, before, after, changedBy
+| order by changeTime desc
+
+// ② 作成・削除の記録（Create と Delete は changes が空で changesCount は 0）
+resourcechanges
+| where resourceGroup =~ 'rg-ch-demo'
+| extend changeTime = todatetime(properties.changeAttributes.timestamp),
+         changeType = tostring(properties.changeType),
+         operation = tostring(properties.changeAttributes.operation)
+| where changeType in ('Create', 'Delete')
+| project changeTime, changeType, operation, targetResourceId = tostring(properties.targetResourceId)
+| order by changeTime desc
+
+// ③ Blob のパブリック アクセスが有効になった変更（設定ミスの洗い出し）
+resourcechanges
+| extend changeTime = todatetime(properties.changeAttributes.timestamp),
+         v = properties.changes['properties.allowBlobPublicAccess']
+| where tostring(v.newValue) =~ 'True'
+| project changeTime, targetResourceId = tostring(properties.targetResourceId),
+          changedBy = tostring(properties.changeAttributes.changedBy),
+          clientType = tostring(properties.changeAttributes.clientType)
+| order by changeTime desc
+
+// ④ 過去 7 日の変更を、誰が・どのクライアントで、の件数で集計
+resourcechanges
+| extend changeTime = todatetime(properties.changeAttributes.timestamp),
+         changedBy = tostring(properties.changeAttributes.changedBy),
+         clientType = tostring(properties.changeAttributes.clientType),
+         changeType = tostring(properties.changeType)
+| where changeTime > ago(7d)
+| summarize count() by changedBy, clientType, changeType
+| order by count_ desc
+
+// ⑤ リソース グループ自体の変更（resourcecontainerchanges）
+resourcecontainerchanges
+| where tostring(properties.targetResourceId) endswith '/resourceGroups/rg-ch-demo'
+| project changeTime = todatetime(properties.changeAttributes.timestamp),
+          changeType = tostring(properties.changeType),
+          operation = tostring(properties.changeAttributes.operation)
