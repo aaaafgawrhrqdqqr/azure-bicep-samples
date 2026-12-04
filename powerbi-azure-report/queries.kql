@@ -1,0 +1,21 @@
+// ① 課金対象の取り込み量（GB）を日ごと・テーブルごとに。Power BI に渡す監視側のデータ
+//    Log Analytics の「エクスポート」⇒「Power BI (新しいデータセット)」で、このクエリから Power BI のセマンティック モデルを作る
+Usage
+| where TimeGenerated > ago(30d)
+| where IsBillable == true
+| summarize IngestedGB = round(sum(Quantity) / 1024, 4) by Day = startofday(TimeGenerated), DataType
+| order by Day asc
+
+// ② コストのエクスポート先（ADLS Gen2）を、誰が・どこから読んだか。Power BI の更新もここに出る
+StorageBlobLogs
+| where TimeGenerated > ago(7d)
+| where Category == "StorageRead"
+| summarize Reads = count() by bin(TimeGenerated, 1h), OperationName, AuthenticationType, UserAgent = tostring(split(UserAgentHeader, " ")[0])
+| order by TimeGenerated desc
+
+// ③ エクスポートの書き込み（Cost Management がファイルを置いた時刻）
+StorageBlobLogs
+| where TimeGenerated > ago(7d)
+| where Category == "StorageWrite" and OperationName in ("PutBlob", "PutBlockFromURL", "PutBlockList")
+| project TimeGenerated, OperationName, Uri, AuthenticationType
+| order by TimeGenerated desc
