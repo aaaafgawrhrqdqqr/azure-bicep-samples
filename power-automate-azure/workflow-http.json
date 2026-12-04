@@ -1,0 +1,61 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "storageAccount": { "type": "String" },
+    "container": { "type": "String" }
+  },
+  "triggers": {
+    "manual": {
+      "type": "Request",
+      "kind": "Http",
+      "inputs": {
+        "method": "POST",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "title": { "type": "string" },
+            "comment": { "type": "string" }
+          },
+          "required": ["title"]
+        }
+      },
+      "operationOptions": "EnableSchemaValidation"
+    }
+  },
+  "actions": {
+    "Put_blob": {
+      "type": "Http",
+      "runAfter": {},
+      "inputs": {
+        "method": "PUT",
+        "uri": "https://@{parameters('storageAccount')}.blob.core.windows.net/@{parameters('container')}/http/@{workflow().run.name}.json",
+        "headers": {
+          "x-ms-blob-type": "BlockBlob",
+          "x-ms-version": "2023-11-03",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "source": "http",
+          "receivedAt": "@{utcNow()}",
+          "title": "@{triggerBody()?['title']}",
+          "comment": "@{triggerBody()?['comment']}"
+        },
+        "authentication": {
+          "type": "ManagedServiceIdentity",
+          "audience": "https://storage.azure.com/"
+        }
+      }
+    },
+    "Response": {
+      "type": "Response",
+      "kind": "Http",
+      "runAfter": { "Put_blob": ["Succeeded"] },
+      "inputs": {
+        "statusCode": 201,
+        "body": { "blob": "http/@{workflow().run.name}.json" }
+      }
+    }
+  },
+  "outputs": {}
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "$connections": { "type": "Object", "defaultValue": {} },
+    "storageAccount": { "type": "String" },
+    "container": { "type": "String" },
+    "siteUrl": { "type": "String" },
+    "listId": { "type": "String" }
+  },
+  "triggers": {
+    "When_an_item_is_created": {
+      "type": "ApiConnection",
+      "recurrence": { "frequency": "Minute", "interval": 3 },
+      "splitOn": "@triggerBody()?['value']",
+      "inputs": {
+        "host": { "connection": { "name": "@parameters('$connections')['sharepointonline']['connectionId']" } },
+        "method": "get",
+        "path": "/datasets/@{encodeURIComponent(encodeURIComponent(parameters('siteUrl')))}/tables/@{encodeURIComponent(encodeURIComponent(parameters('listId')))}/onnewitems"
+      }
+    }
+  },
+  "actions": {
+    "Put_blob": {
+      "type": "Http",
+      "runAfter": {},
+      "inputs": {
+        "method": "PUT",
+        "uri": "https://@{parameters('storageAccount')}.blob.core.windows.net/@{parameters('container')}/sharepoint/item-@{triggerBody()?['ID']}.json",
+        "headers": {
+          "x-ms-blob-type": "BlockBlob",
+          "x-ms-version": "2023-11-03",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "source": "sharepoint",
+          "itemId": "@{triggerBody()?['ID']}",
+          "created": "@{triggerBody()?['Created']}",
+          "title": "@{triggerBody()?['Title']}",
+          "comment": "@{triggerBody()?['Comment']}",
+          "receivedAt": "@{utcNow()}"
+        },
+        "authentication": {
+          "type": "ManagedServiceIdentity",
+          "audience": "https://storage.azure.com/"
+        }
+      }
+    }
+  },
+  "outputs": {}
+}
