@@ -7,7 +7,7 @@ param location string = resourceGroup().location
 
 param healthModelName string = 'hm-demo'
 
-var readerRoleId = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'acdd72a7-3385-48ef-bd42-f606fba81ae7')
+var readerRoleId = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'acdd72a7-3385-48ef-bd42-f606fba81ae7') // 組み込みロール「閲覧者」の定義 ID（全テナント共通） allow-guid
 
 resource app 'Microsoft.Web/sites@2023-12-01' existing = {
   name: appName
