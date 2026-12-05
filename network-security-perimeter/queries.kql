@@ -1,0 +1,15 @@
+// 境界のアクセス ログを 1 分ごとに数える（移行 → 強制 → 規則の追加 の流れを見る）
+NSPAccessLogs
+| extend Resource = tostring(split(ServiceResourceId, "/")[8])
+| summarize Count = count() by bin(TimeGenerated, 1m), Category, Resource, OperationName
+| order by TimeGenerated asc
+
+// 強制にしたら止まる通信（移行モードで、境界の規則に当たらずリソースの設定で決まったもの）
+NSPAccessLogs
+| where Category in ("NspPublicInboundResourceRulesAllowed", "NspPublicInboundResourceRulesDenied")
+| summarize Count = count() by SourceIpAddress, SourceAppId, OperationName, ServiceFqdn, Category
+
+// どの規則で許可・拒否されたか
+NSPAccessLogs
+| project TimeGenerated, Category, OperationName, MatchedRule, SourceIpAddress, ServiceFqdn
+| order by TimeGenerated desc
