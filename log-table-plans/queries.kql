@@ -1,0 +1,18 @@
+// 1. 3 つのテーブルの件数と課金対象サイズ（ポータルのログで実行。Basic を含むので追加料金の案内が出る）
+union withsource=Tbl TpAnalytics_CL, TpBasic_CL, TpAux_CL
+| summarize Rows=count(), BilledBytes=sum(_BilledSize) by Tbl
+
+// 2. 取り込みまでの時間（補助は ingestion_time() が空になる）
+union withsource=Tbl TpAnalytics_CL, TpBasic_CL
+| summarize Received=min(_TimeReceived), Ingested=max(ingestion_time()) by Tbl, Run=tostring(split(Message, ' ')[0])
+| extend Seconds=datetime_diff('second', Ingested, Received)
+
+// 3. 公式で「Basic・補助を含むと使えない」とされる externaldata（今回は動いた）
+let x = externaldata(a:string) [@'https://raw.githubusercontent.com/github/gitignore/main/README.md'] with(format='txt');
+TpBasic_CL | take 1 | extend y = toscalar(x | take 1)
+
+// 4. クエリ監査：テーブルごとの課金の印とスキャン量（ScannedGB は GiB 単位の値だった）
+LAQueryLogs
+| where TimeGenerated > ago(1h) and ResponseCode == 200
+| extend Plan = case(QueryText has 'TpAux_CL', 'Auxiliary', QueryText has 'TpBasic_CL', 'Basic', QueryText has 'TpAnalytics_CL', 'Analytics', 'other')
+| summarize Queries=count(), Billable=countif(IsBillableQuery), ScannedBytes=sum(ScannedGB) * 1073741824 by Plan
