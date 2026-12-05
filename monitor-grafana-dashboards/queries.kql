@@ -1,0 +1,4 @@
+// ログのパネル（サービス：Logs、リソース：Log Analytics ワークスペース、視覚化：Table）
+StorageBlobLogs
+| summarize Count = count() by OperationName, StatusCode, StatusText
+| order by Count desc
