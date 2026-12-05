@@ -1,0 +1,27 @@
+// Microsoft Defender ポータル「調査と対応 > 追求 > 高度な追求」で実行する（アプリ ガバナンスの有効化が前提）
+// OAuthAppInfo は 1 時間ごとに更新される
+
+// ① テスト用アプリの最新の状態（特権レベル、同意、リスク スコア）
+OAuthAppInfo
+| where AppName startswith "ag-demo"
+| summarize arg_max(Timestamp, *) by OAuthAppId
+| project Timestamp, AppName, AddedOnTime, PrivilegeLevel, IsAdminConsented, AppOrigin, RiskScore, AppStatus
+
+// ② 許可ごとの特権レベルと使用状況（Permissions の要素のキーは PermissionValue・PermissionType・PrivilegeLevel・InUse）
+OAuthAppInfo
+| where AppName startswith "ag-demo"
+| summarize arg_max(Timestamp, *) by OAuthAppId
+| mv-expand p = Permissions
+| project AppName, Permission = tostring(p.PermissionValue), Type = tostring(p.PermissionType),
+          Level = tostring(p.PrivilegeLevel), InUse = tostring(p.InUse)
+
+// ③ テナント全体：特権レベルが高く、7 日以内に追加されたアプリ
+OAuthAppInfo
+| summarize arg_max(Timestamp, *) by OAuthAppId
+| where PrivilegeLevel == "High" and AddedOnTime > ago(7d)
+| project AppName, AddedOnTime, AppOrigin, IsAdminConsented, RiskScore
+
+// ④ Defender for Cloud Apps のアラート（アプリ ガバナンスのものは DetectionSource で見分ける）
+AlertInfo
+| where Timestamp > ago(7d) and ServiceSource has "Cloud Apps"
+| project Timestamp, Title, Severity, ServiceSource, DetectionSource
