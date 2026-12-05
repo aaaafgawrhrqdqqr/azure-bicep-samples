@@ -1,0 +1,25 @@
+// ① テストごとの最新の結果（テストの頻度ごとに 1 行）
+NWConnectionMonitorTestResult
+| where TimeGenerated > ago(30m)
+| extend Ingested = ingestion_time()
+| summarize arg_max(TimeGenerated, *) by TestGroupName, DestinationAddress
+| project TimeGenerated, Ingested, TestGroupName, DestinationAddress, TestResult, TestResultCriterion,
+          ChecksFailed, ChecksTotal, AvgRoundTripTimeMs, AdditionalData
+
+// ② 失敗の時系列（NSG を変えた時刻と比べる）
+NWConnectionMonitorTestResult
+| where TimeGenerated > ago(1h) and TestGroupName == "tg-vm"
+| project TimeGenerated, Ingested = ingestion_time(), TestResult, TestResultCriterion, ChecksFailed, ChecksTotal, AvgRoundTripTimeMs
+| order by TimeGenerated asc
+
+// ③ 経路の結果（損失率や RTT が大きく変わったときに書かれる）。Issues に原因が入る
+NWConnectionMonitorPathResult
+| where TimeGenerated > ago(1h)
+| project TimeGenerated, TestGroupName, PathTestResult, ChecksFailed, ChecksTotal, Issues, Hops
+| order by TimeGenerated asc
+
+// ④ HTTP テストで受け取った状態コード（AdditionalData の ReceivedResponse）
+NWConnectionMonitorTestResult
+| where Protocol == "HTTP"
+| project TimeGenerated, DestinationAddress, TestResult, TestResultCriterion, ChecksFailed, AdditionalData
+| order by TimeGenerated desc
