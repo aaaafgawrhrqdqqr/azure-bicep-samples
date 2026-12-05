@@ -1,0 +1,4 @@
+out/
+.state
+*.log
+*.tmp
