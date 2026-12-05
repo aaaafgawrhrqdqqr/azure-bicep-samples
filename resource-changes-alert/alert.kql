@@ -1,0 +1,8 @@
+arg("").resourcechanges
+| extend changeTime = todatetime(properties.changeAttributes.timestamp)
+| where changeTime > ago(10m)
+| extend c = tostring(properties.changes)
+| extend publicBlob = tostring(properties.changes['properties.allowBlobPublicAccess'].newValue)
+| extend openSource = extract(@'sourceAddressPrefix":\{[^}]*"newValue":"(\*|Internet|0\.0\.0\.0/0)"', 1, c)
+| where publicBlob =~ "true" or isnotempty(openSource)
+| project changeTime, targetResourceId = tostring(properties.targetResourceId), publicBlob, openSource, changedBy = tostring(properties.changeAttributes.changedBy)

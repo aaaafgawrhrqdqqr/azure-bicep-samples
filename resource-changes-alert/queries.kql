@@ -1,0 +1,32 @@
+// ① 誰が・いつ・何を変えたか（Resource Graph エクスプローラーや az graph で実行）
+resourcechanges
+| extend changeTime = todatetime(properties.changeAttributes.timestamp)
+| where changeTime > ago(1d) and resourceGroup =~ "rg-rc-demo"
+| mv-expand key = bag_keys(properties.changes) to typeof(string)
+| extend before = tostring(properties.changes[key].previousValue), after = tostring(properties.changes[key].newValue)
+| project changeTime, resource = tostring(split(tostring(properties.targetResourceId), "/")[-1]), key, before, after,
+          changedBy = tostring(properties.changeAttributes.changedBy), clientType = tostring(properties.changeAttributes.clientType),
+          operation = tostring(properties.changeAttributes.operation)
+| order by changeTime desc
+
+// ② アラート用（Log Analytics ワークスペースで実行。arg("") を付ける）
+//    arg() の中では mv-expand が 0 件になるので、キーを直接指定するか extract で値を取り出す
+arg("").resourcechanges
+| extend changeTime = todatetime(properties.changeAttributes.timestamp)
+| where changeTime > ago(10m)
+| extend c = tostring(properties.changes)
+| extend publicBlob = tostring(properties.changes['properties.allowBlobPublicAccess'].newValue)
+| extend openSource = extract(@'sourceAddressPrefix":\{[^}]*"newValue":"(\*|Internet|0\.0\.0\.0/0)"', 1, c)
+| where publicBlob =~ "true" or isnotempty(openSource)
+| project changeTime, targetResourceId = tostring(properties.targetResourceId), publicBlob, openSource,
+          changedBy = tostring(properties.changeAttributes.changedBy)
+
+// ③ 新しく作られたリソース（Log Analytics ワークスペースで実行）
+//    公式サンプルは changeTime <ago(1h) で、1 時間より前の作成を返す。直近を見るなら > にする
+arg("").resourcechanges
+| extend changeTime = todatetime(properties.changeAttributes.timestamp),
+         changeType = tostring(properties.changeType),
+         targetResourceType = tostring(properties.targetResourceType),
+         changedBy = tostring(properties.changeAttributes.changedBy)
+| where changeType == "Create" and changeTime > ago(1h)
+| project changeTime, targetResourceType, changedBy

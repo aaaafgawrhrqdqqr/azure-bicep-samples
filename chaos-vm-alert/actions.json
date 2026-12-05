@@ -1,0 +1,11 @@
+[
+  {
+    "name": "vmShutdown",
+    "actionId": "urn:csci:microsoft:compute:shutdown/1.0.0",
+    "description": "Shut down the VMs in the workspace scope",
+    "duration": "%%{parameters.duration}%%",
+    "parameters": [
+      { "key": "GracefulShutdown", "value": "false" }
+    ]
+  }
+]

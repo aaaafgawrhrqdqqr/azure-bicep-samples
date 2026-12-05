@@ -1,0 +1,4 @@
+[
+  { "name": "duration", "type": "string", "default": "PT3M", "required": false,
+    "description": "How long the VMs stay shut down" }
+]
