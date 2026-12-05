@@ -1,0 +1,7 @@
+# Azure portal の Copilot で「デプロイ」を選び、1 つずつ新しいチャットで送った文（2026-12-05）
+
+## 試験 1（Bicep）
+検証用に、東日本リージョンのリソース グループ rg-dp-demo に、App Service（Linux、Free F1 プラン）で Python の Web アプリと、ストレージ アカウント（Standard LRS）を 1 つずつ作りたいです。Web アプリからストレージの Blob へは、キーを使わずマネージド ID で接続したいです。費用はできるだけ安くしてください。
+
+## 試験 2（Terraform）
+検証用に、東日本の既存のリソース グループ rg-dp-demo に、VNet（10.20.0.0/16、サブネット 1 つ）と Ubuntu 24.04 の VM を 1 台作りたいです。VM は Standard_B1s、パブリック IP なし、SSH 公開鍵の認証のみ、受信は NSG ですべて拒否。Terraform で書いてください。費用はできるだけ安く。
