@@ -1,0 +1,24 @@
+// 1. ASR ルールのイベント（監査・ブロック・警告）を新しい順に
+DeviceEvents
+| where Timestamp > ago(1d)
+| where ActionType startswith "Asr"
+| project Timestamp, DeviceName, ActionType, FileName, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine
+| order by Timestamp desc
+
+// 2. ルールごとの件数（監査とブロック）
+DeviceEvents
+| where Timestamp > ago(7d)
+| where ActionType startswith "Asr"
+| summarize Count = count() by ActionType
+| order by Count desc
+
+// 3. デバイス制御：ポリシーに当たったプリンターとリムーバブル記憶域の操作
+//    （公式の例。RemovableStoragePolicyTriggered はプリンターとリムーバブル記憶域の両方で出る）
+DeviceEvents
+| where Timestamp > ago(1d)
+| where ActionType == "RemovableStoragePolicyTriggered"
+| extend p = parse_json(AdditionalFields)
+| project Timestamp, DeviceName, InitiatingProcessAccountName, ActionType,
+    Policy = tostring(p.RemovableStoragePolicy), Access = tostring(p.RemovableStorageAccess),
+    Verdict = tostring(p.RemovableStoragePolicyVerdict), Media = tostring(p.MediaName), FolderPath
+| order by Timestamp desc
