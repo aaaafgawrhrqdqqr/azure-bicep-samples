@@ -1,0 +1,45 @@
+// Microsoft Sentinel の Microsoft 365 E5 特典（Microsoft 365 データの取り込み、ユーザーあたり 1 日 5 MB まで）を確かめるクエリ
+// Log Analytics の「ログ」に貼るか、query.sh で実行する
+
+// ① テーブルごとの取り込み量と、課金の対象か（Usage テーブル。Quantity は MB）
+Usage
+| where TimeGenerated > ago(7d)
+| summarize MB = round(sum(Quantity), 3) by DataType, IsBillable
+| order by MB desc
+
+// ② 特典の対象のテーブルの _IsBillable と、実際のサイズ（_BilledSize はバイト）
+union isfuzzy=true withsource = Table SigninLogs, AuditLogs, AADNonInteractiveUserSignInLogs, AADServicePrincipalSignInLogs,
+      AADManagedIdentitySignInLogs, AADProvisioningLogs, CloudAppEvents, EmailEvents, EmailAttachmentInfo,
+      EmailUrlInfo, EmailPostDeliveryEvents, DeviceEvents, DeviceInfo, DeviceLogonEvents, DeviceProcessEvents,
+      IdentityLogonEvents, AlertEvidence
+| where TimeGenerated > ago(7d)
+| summarize Rows = count(), MB = round(sum(_BilledSize) / 1e6, 3) by Table, IsBillable = tostring(_IsBillable)
+| order by MB desc
+
+// ③ 日ごとに使われた特典の量（Operation テーブル。公式の Azure Monitor のコストと使用量のクエリ）
+Operation
+| where TimeGenerated >= ago(31d)
+| where Detail startswith "Benefit amount used"
+| parse Detail with "Benefit amount used: " BenefitUsedGB " GB"
+| extend BenefitUsedGB = toreal(BenefitUsedGB)
+| parse OperationKey with "Benefit type used: " BenefitType
+| project BillingDay = TimeGenerated, BenefitType, BenefitUsedGB
+| sort by BillingDay asc, BenefitType asc
+
+// ④ 日ごとの特典の対象テーブルの合計と、上限（ライセンスの数 × 5 MB）との比べ（users は自分のテナントの数に変える）
+let users = 2;
+Usage
+| where TimeGenerated > ago(31d) and IsBillable
+| where DataType in ("SigninLogs", "AuditLogs", "AADNonInteractiveUserSignInLogs", "AADServicePrincipalSignInLogs",
+      "AADManagedIdentitySignInLogs", "AADProvisioningLogs", "CloudAppEvents", "EmailEvents", "EmailAttachmentInfo",
+      "EmailUrlInfo", "EmailPostDeliveryEvents", "DeviceEvents", "DeviceFileEvents", "DeviceImageLoadEvents", "DeviceInfo",
+      "DeviceLogonEvents", "DeviceNetworkEvents", "DeviceNetworkInfo", "DeviceProcessEvents", "DeviceRegistryEvents",
+      "DeviceFileCertificateInfo", "IdentityLogonEvents", "IdentityQueryEvents", "IdentityDirectoryEvents", "AlertEvidence")
+| summarize EligibleMB = round(sum(Quantity), 3) by Day = bin(TimeGenerated, 1d)
+| extend GrantMB = users * 5, OverMB = max_of(EligibleMB - users * 5, 0.0)
+| order by Day asc
+
+// ⑤ いつも無料のテーブル（AzureActivity、OfficeActivity、SecurityAlert、SecurityIncident など）は IsBillable が false
+Usage
+| where TimeGenerated > ago(7d) and not(IsBillable)
+| summarize MB = round(sum(Quantity), 3) by DataType
