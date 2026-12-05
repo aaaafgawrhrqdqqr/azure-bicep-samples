@@ -1,6 +1,6 @@
 # monitor-grafana-dashboards
 
-- 記事：https://taiyakiman1125.com/archives/__ID__
+- 記事：https://taiyakiman1125.com/archives/7535
 
 ブログ「たいやきまんの技術備忘録」の記事「Azure Monitor の Grafana ダッシュボードとは」で使ったスクリプトです。
 
