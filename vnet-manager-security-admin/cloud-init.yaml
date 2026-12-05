@@ -1,0 +1,18 @@
+#cloud-config
+# vm-vnm-b: tiny web server on port 80 (python3 http.server). Keep this file ASCII only (az reads it as cp932 on Windows)
+write_files:
+  - path: /var/www/index.html
+    content: "hello from vm-vnm-b\n"
+  - path: /etc/systemd/system/web80.service
+    content: |
+      [Unit]
+      Description=demo web on 80
+      [Service]
+      WorkingDirectory=/var/www
+      ExecStart=/usr/bin/python3 -m http.server 80
+      Restart=always
+      [Install]
+      WantedBy=multi-user.target
+runcmd:
+  - systemctl daemon-reload
+  - systemctl enable --now web80
