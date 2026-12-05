@@ -31,10 +31,10 @@ COMMON='"ALZMonitorResourceGroupName":{"value":"'$RG'"},"ALZMonitorResourceGroup
 az policy assignment create -n amba-storage --display-name "AMBA Storage (rg-ab-demo)" --scope $RGID \
   --policy-set-definition /subscriptions/$SUB/providers/Microsoft.Authorization/policySetDefinitions/Alerting-Storage \
   --params "{$COMMON}" --location japaneast --mi-system-assigned \
-  --role 47be4a87-7950-4631-9daf-b664a405f074 --identity-scope $RGID --query name -o tsv
+  --role "Monitoring Policy Contributor" --identity-scope $RGID --query name -o tsv
 # Key Vault のメトリック アラートは既定で disabled。可用性だけ deployIfNotExists にする
 az policy assignment create -n amba-keymgmt --display-name "AMBA Key Management (rg-ab-demo)" --scope $RGID \
   --policy-set-definition /subscriptions/$SUB/providers/Microsoft.Authorization/policySetDefinitions/Alerting-KeyManagement \
   --params "{$COMMON,\"KvAvailabilityPolicyEffect\":{\"value\":\"deployIfNotExists\"}}" --location japaneast --mi-system-assigned \
-  --role 47be4a87-7950-4631-9daf-b664a405f074 --identity-scope $RGID --query name -o tsv
+  --role "Monitoring Policy Contributor" --identity-scope $RGID --query name -o tsv
 date -u +%FT%TZ | tee assigned.log
