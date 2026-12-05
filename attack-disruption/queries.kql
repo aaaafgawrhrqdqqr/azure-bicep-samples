@@ -1,0 +1,21 @@
+// 1. 検証用 VM のアラート（検出元、重大度、分類）
+AlertInfo
+| where Timestamp > ago(1d)
+| join kind=inner (AlertEvidence | where EntityType == "Machine" | where DeviceName startswith "epwin11") on AlertId
+| summarize arg_max(Timestamp, *) by AlertId
+| project Timestamp, AlertId, Title, Severity, Category, DetectionSource, ServiceSource
+| order by Timestamp desc
+
+// 2. 攻撃の中断が動いたインシデントを探す（タイトルの末尾に "(attack disruption)" が付く）
+AlertInfo
+| where Timestamp > ago(30d)
+| where Title has "attack disruption"
+| project Timestamp, Title, Severity, DetectionSource
+
+// 3. ポータルから実行したウイルス対策スキャンの記録
+DeviceEvents
+| where Timestamp > ago(1d)
+| where DeviceName startswith "epwin11"
+| where ActionType startswith "AntivirusScan"
+| project Timestamp, ActionType, AdditionalFields
+| order by Timestamp desc
