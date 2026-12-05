@@ -4,6 +4,8 @@ param rgName string = 'rg-dp-demo'
 param location string = 'japaneast'
 @allowed(['F1', 'B1'])
 param skuName string = 'F1'
+@description('Storage Blob Data Contributor のロール定義 ID')
+param blobDataContributorRoleId string
 
 resource rg 'Microsoft.Resources/resourceGroups@2024-03-01' = {
   name: rgName
@@ -51,5 +53,6 @@ module role './modules/role.bicep' = {
   params: {
     storageAccountName: st.outputs.name
     principalId: web.outputs.principalId
+    roleDefinitionId: blobDataContributorRoleId
   }
 }

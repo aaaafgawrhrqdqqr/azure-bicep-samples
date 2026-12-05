@@ -42,5 +42,5 @@ variable "key_vault_name" {
 
 variable "role_assignment_name" {
   type    = string
-  default = "3f2504e0-4f89-41d3-9a0c-0305e82c3301"
+  default = "<生成された固定の GUID>"
 }

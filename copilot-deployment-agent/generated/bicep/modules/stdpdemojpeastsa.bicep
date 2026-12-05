@@ -14,7 +14,7 @@ param storageBlobDataContributorPrincipalIds array = []
 param webRgDpDemoPyPrincipalId string = ''
 
 var storageAccountName = '${namePrefix}${uniqueString(resourceGroup().id)}'
-var storageBlobDataContributorRoleDefinitionId = 'ba92f5b4-2d11-453d-a403-e96b0029c9fe'
+var storageBlobDataContributorRoleDefinitionId = '<Storage Blob Data Contributor のロール定義 ID>'
 
 // combine provided principal ids and the single web app principal if supplied
 var effectivePrincipalIds = concat(storageBlobDataContributorPrincipalIds, webRgDpDemoPyPrincipalId != '' ? [webRgDpDemoPyPrincipalId] : [])
