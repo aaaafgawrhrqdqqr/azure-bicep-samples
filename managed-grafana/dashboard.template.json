@@ -1,0 +1,68 @@
+{
+  "title": "Storage demo (metrics + logs)",
+  "uid": "gf-demo-storage",
+  "time": { "from": "now-1h", "to": "now" },
+  "refresh": "1m",
+  "schemaVersion": 39,
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "Transactions（メトリック、API ごと）",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "grafana-azure-monitor-datasource", "uid": "__DS__" },
+      "targets": [ {
+        "refId": "A", "queryType": "Azure Monitor",
+        "datasource": { "type": "grafana-azure-monitor-datasource", "uid": "__DS__" },
+        "subscription": "__SUB__",
+        "azureMonitor": {
+          "resources": [ { "subscription": "__SUB__", "resourceGroup": "__RG__", "metricNamespace": "microsoft.storage/storageaccounts", "resourceName": "__ST__", "region": "__LOC__" } ],
+          "metricNamespace": "microsoft.storage/storageaccounts",
+          "metricName": "Transactions", "aggregation": "Total", "timeGrain": "auto",
+          "dimensionFilters": [ { "dimension": "ApiName", "operator": "eq", "filters": [] } ],
+          "allowedTimeGrainsMs": []
+        }
+      } ]
+    },
+    {
+      "id": 2, "type": "stat", "title": "SuccessE2ELatency 平均（ms、メトリック）",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "grafana-azure-monitor-datasource", "uid": "__DS__" },
+      "targets": [ {
+        "refId": "A", "queryType": "Azure Monitor",
+        "datasource": { "type": "grafana-azure-monitor-datasource", "uid": "__DS__" },
+        "subscription": "__SUB__",
+        "azureMonitor": {
+          "resources": [ { "subscription": "__SUB__", "resourceGroup": "__RG__", "metricNamespace": "microsoft.storage/storageaccounts", "resourceName": "__ST__", "region": "__LOC__" } ],
+          "metricNamespace": "microsoft.storage/storageaccounts",
+          "metricName": "SuccessE2ELatency", "aggregation": "Average", "timeGrain": "auto"
+        }
+      } ]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Blob の操作（ログ、5 分ごと）",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 9 },
+      "datasource": { "type": "grafana-azure-monitor-datasource", "uid": "__DS__" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "bars", "stacking": { "mode": "normal" }, "fillOpacity": 80 } }, "overrides": [] },
+      "targets": [ {
+        "refId": "A", "queryType": "Azure Log Analytics",
+        "datasource": { "type": "grafana-azure-monitor-datasource", "uid": "__DS__" },
+        "azureLogAnalytics": {
+          "query": "StorageBlobLogs\n| where $__timeFilter(TimeGenerated)\n| summarize count() by bin(TimeGenerated, 5m), OperationName\n| order by TimeGenerated asc",
+          "resources": [ "__LAW_ID__" ], "resultFormat": "time_series", "dashboardTime": true, "timeColumn": "TimeGenerated"
+        }
+      } ]
+    },
+    {
+      "id": 4, "type": "table", "title": "失敗したリクエスト（ログ）",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 9 },
+      "datasource": { "type": "grafana-azure-monitor-datasource", "uid": "__DS__" },
+      "targets": [ {
+        "refId": "A", "queryType": "Azure Log Analytics",
+        "datasource": { "type": "grafana-azure-monitor-datasource", "uid": "__DS__" },
+        "azureLogAnalytics": {
+          "query": "StorageBlobLogs\n| where $__timeFilter(TimeGenerated)\n| where toint(StatusCode) >= 400\n| project TimeGenerated, OperationName, StatusCode, StatusText, ObjectKey = tostring(split(ObjectKey, '/')[-1])\n| order by TimeGenerated desc",
+          "resources": [ "__LAW_ID__" ], "resultFormat": "table", "dashboardTime": true, "timeColumn": "TimeGenerated"
+        }
+      } ]
+    }
+  ]
+}
