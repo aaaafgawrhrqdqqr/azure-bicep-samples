@@ -6,6 +6,7 @@ set -euo pipefail
 az() { command az "$@" | tr -d '\r'; }  # Windows の az は行末に CR を付けるので除く
 cd "$(dirname "$0")"; . ./env.sh
 GSP=$(graph_sp)
+GRAPH_APPID=$(az rest --method get --url "$G/servicePrincipals/$GSP?\$select=appId" --query appId -o tsv)
 ROLE_ID=$(az rest --method get --url "$G/servicePrincipals/$GSP?\$select=appRoles" \
   --query "appRoles[?value=='$HIGH_PERM'].id | [0]" -o tsv)
 SCOPE_ID=$(az rest --method get --url "$G/servicePrincipals/$GSP?\$select=oauth2PermissionScopes" \
