@@ -1,0 +1,14 @@
+# Azure portal で VM（vm-ts-linux）を開き、Copilot ⇒「次で新しいチャット」の ▼ ⇒「トラブルシューティング」を選んでから送る。
+# 1 つ送るごとに「新しいチャット」でやり直す（同じチャットで続けて頼むと「以前の回答を基に進めることはできません」と返る）。
+
+## ① break-nsg.sh の後
+この VM（vm-ts-linux）に SSH で接続できなくなりました。タイムアウトになります。原因を調べてください。
+I can't SSH into this VM (vm-ts-linux). The connection times out. Please find the root cause.
+
+## ② break-ssh.sh の後
+この VM（vm-ts-linux）に SSH すると「Connection refused」になります。NSG はポート 22 を許可しています。原因を調べてください。
+SSH to this VM (vm-ts-linux) fails with "Connection refused". The NSG allows port 22 from my IP. Please find the root cause.
+この VM（vm-ts-linux）に SSH すると Connection refused になり、自分では解決できません。サポート リクエストを作成してください。
+
+## ③ cpu-load.sh の後
+この VM（vm-ts-linux）の CPU 使用率が数分前から 100% 近くで動作が重いです。原因を調べてください。
