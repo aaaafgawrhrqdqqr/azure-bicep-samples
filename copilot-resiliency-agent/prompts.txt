@@ -1,0 +1,16 @@
+# 回復性エージェントに送ったプロンプト（Azure portal の Copilot →「回復性」）
+# <subscription-id> は自分のサブスクリプション ID に置き換える
+
+/subscriptions/<subscription-id>/resourceGroups/rg-rs-demo のリソースはゾーン回復性がありますか？
+ストレージ アカウント <SA> でゾーン回復性を有効にしてください。
+vm-rs-web01 をゾーン回復性にする前提条件は何ですか？有効にする Azure CLI のスクリプトもください。
+# Resiliency の概要 → Create Service Group → Create with Copilot（Help me create a Service Group. が送られる）
+名前は sg-rs-demo-1205 で、ルートの下に作ってください。メンバーには /subscriptions/<subscription-id>/resourceGroups/rg-rs-demo のリソース（VM、ディスク、ストレージ アカウント）を追加してください。
+Use Azure Resource Graph with filters
+Yes
+Assign a resilience goal for sg-rs-demo-1205 → Assign goal only
+sg-rs-demo-1205 の目標の準拠状況を教えてください。
+Refresh goal resources for sg-rs-demo-1205
+sg-rs-demo-1205 の回復性の目標から、ストレージ アカウント <SA> を除外してください。
+Yes, Zone resiliency not required
+sg-rs-demo-1205 内のすべてのリソースのゾーン回復性を有効にする Azure CLI のスクリプトを生成してください。
