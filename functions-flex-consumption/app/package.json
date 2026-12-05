@@ -1,0 +1,6 @@
+{
+  "name": "fx-hello",
+  "version": "1.0.0",
+  "main": "src/index.js",
+  "dependencies": { "@azure/functions": "^4.7.0" }
+}
