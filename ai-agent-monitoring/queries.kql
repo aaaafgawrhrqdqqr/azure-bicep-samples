@@ -1,0 +1,29 @@
+// 1. エージェントのスパン（invoke_agent / execute_tool / chat）を時系列で
+AppDependencies
+| where TimeGenerated > ago(1h)
+| project TimeGenerated, Name, Success, ResultCode, DurationMs, OperationId
+| order by TimeGenerated asc
+
+// 2. 失敗した呼び出しとエラーの種類
+AppDependencies
+| where Success == false
+| extend p = parse_json(Properties)
+| project TimeGenerated, Name, ResultCode, errorType = tostring(p["error.type"]), agent = tostring(p["gen_ai.agent.name"])
+
+// 3. モデル呼び出し（chat スパン）のトークン数
+AppDependencies
+| where Name startswith "chat"
+| extend p = parse_json(Properties)
+| project TimeGenerated, model = tostring(p["gen_ai.request.model"]), inTok = toint(p["gen_ai.usage.input_tokens"]), outTok = toint(p["gen_ai.usage.output_tokens"])
+
+// 4. 本文（プロンプト・応答・ツールの引数と結果）がどのテーブルに入ったか
+AppGenAIContent
+| summarize n = count(), withInput = countif(isnotempty(InputMessages)), withToolArgs = countif(isnotempty(ToolCallArguments))
+
+AppDependencies
+| extend p = parse_json(Properties)
+| summarize n = count(), withInputMessages = countif(isnotempty(tostring(p["gen_ai.input.messages"])))
+
+// 5. テーブルごとの課金サイズ
+union withsource = T AppDependencies, AppGenAIContent
+| summarize rows = count(), KB = round(sum(_BilledSize) / 1024.0, 1) by T
