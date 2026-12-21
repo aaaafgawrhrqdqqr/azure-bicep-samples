@@ -1,0 +1,10 @@
+{
+  "if": { "field": "tags['createdOn']", "exists": "false" },
+  "then": {
+    "effect": "modify",
+    "details": {
+      "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/<TAG_CONTRIBUTOR_ROLE_ID>" ],
+      "operations": [ { "operation": "add", "field": "tags['createdOn']", "value": "[utcNow()]" } ]
+    }
+  }
+}
