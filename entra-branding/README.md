@@ -10,10 +10,10 @@
 ## 手順
 
 1. Microsoft Entra管理センターの［会社のブランド化］⇒［既定のサインイン］⇒［カスタマイズ］で、ページの背景色、ユーザー名のヒント、サインイン ページのテキストを入れて作成する。
-2. 反映を見張る（`contoso.onmicrosoft.com` は自分のテナントのドメインに置き換える）。
+2. 反映を見張る（`<テナントのドメイン>` は自分のテナントの初期ドメインなどに置き換える）。
 
 ```powershell
-node .\login-watch.mjs "https://myapps.microsoft.com/?whr=contoso.onmicrosoft.com" "サインイン ページのテキストに入れた文字" .\out 30 60
+node .\login-watch.mjs "https://myapps.microsoft.com/?whr=<テナントのドメイン>" "サインイン ページのテキストに入れた文字" .\out 30 60
 ```
 
 3. ロゴとカスタムCSSを送る。
@@ -28,7 +28,7 @@ node .\login-watch.mjs "https://myapps.microsoft.com/?whr=contoso.onmicrosoft.co
 
 ```powershell
 .\branding.ps1 -Mode reset
-node .\login-watch.mjs "https://myapps.microsoft.com/?whr=contoso.onmicrosoft.com" "サインイン ページのテキストに入れた文字" .\out2 30 60 --absent
+node .\login-watch.mjs "https://myapps.microsoft.com/?whr=<テナントのドメイン>" "サインイン ページのテキストに入れた文字" .\out2 30 60 --absent
 ```
 
 会社のブランドはテナント全体のサインイン画面に効きます。検証用のテナントで試してください。
