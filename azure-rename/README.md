@@ -1,6 +1,6 @@
 # Azureのリソース名は変更できるか（検証用）
 
-記事：https://taiyakiman1125.com/ （「Azureのリソース名は変更できるか」）
+記事：https://taiyakiman1125.com/archives/13021
 
 ## 手順
 1. `create.ps1` … rg-rename-demo（東日本）に NSG・VNet・NIC・VM（Ubuntu 22.04、Standard_B1s）を作る。OSディスクとNICの削除オプションは Detach。
