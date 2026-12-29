@@ -1,6 +1,6 @@
 # Azure Storageの使用量の確認方法（検証用）
 
-記事：（公開後に追記）
+記事：https://taiyakiman1125.com/archives/13027
 
 ## 手順
 1. `create.ps1` … rg-stusage-demo（東日本）に Storage アカウント（Standard_LRS、BLOB の論理的な削除 7 日）とコンテナー logs・images を作り、30MB と 13MB のファイルを入れる。`SA_NAME` に Storage アカウント名を入れてから実行する。
