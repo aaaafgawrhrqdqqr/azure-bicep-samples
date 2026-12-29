@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "rules": [
+    {
+      "enabled": true,
+      "name": "daily-blob-size",
+      "destination": "inventory",
+      "definition": {
+        "objectType": "Blob",
+        "format": "Csv",
+        "schedule": "Daily",
+        "schemaFields": ["Name", "Content-Length", "Creation-Time", "AccessTier", "Deleted", "RemainingRetentionDays"],
+        "filters": { "blobTypes": ["blockBlob"], "includeSnapshots": false, "includeBlobVersions": false, "includeDeleted": true }
+      }
+    }
+  ]
+}
+
