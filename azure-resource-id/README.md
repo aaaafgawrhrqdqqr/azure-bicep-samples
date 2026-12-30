@@ -1,6 +1,6 @@
 # AzureのリソースIDの形式と確かめ方（検証用）
 
-記事：https://taiyakiman1125.com/archives/（公開後に追記）
+記事：https://taiyakiman1125.com/archives/13040
 
 ## 手順
 1. `create.sh` … rg-resid-demo（東日本）に NSG（nsg-web）、VNet（vnet-web、サブネット snet-app）、NSG の削除ロック（lock-nsg）を作る。
