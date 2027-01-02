@@ -1,6 +1,6 @@
 # AI Searchのインデクサーの実行と状態の検証用
 
-記事：（公開後に追記）
+記事：https://taiyakiman1125.com/archives/13138
 
 ## 手順
 1. `create.sh` … rg-idxr-demo（東日本）に AI Search（Free）とストレージ アカウントを作り、`docs` コンテナーに doc1〜3.json を置く。データ ソース `ds-blob` とインデックス `ix-docs` を REST で作る（キーは画面に出さない）。
